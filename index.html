@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Treino da Mamãe 🌸</title>
+
+<style>
+:root {
+  --pink:#C94E78;--pink-l:#FBEAF0;--pink-m:#F4C0D1;--pink-d:#4B1528;
+  --teal:#1D9E75;--teal-l:#E1F5EE;--teal-m:#9FE1CB;
+  --amber:#B06C10;--amber-l:#FEF3E2;
+  --blue:#1A5FA8;--blue-l:#EBF3FD;
+  --purple:#6B46C1;--purple-l:#F3EFFE;
+  --red:#C0392B;--red-l:#FDEDED;
+  --bg:#FDF7F4;--surf:#FFFFFF;
+  --txt:#1E1C1A;--muted:#888076;--border:rgba(0,0,0,0.07);
+  --r:16px;--rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:60px}
+
+/* HERO */
+.hero{background:linear-gradient(140deg,#FBEAF0 0%,#F4C0D1 55%,#ED93B1 100%);padding:52px 22px 36px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,0.2);top:-80px;right:-60px}
+.hero::after{content:'';position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.15);bottom:-20px;left:30px}
+.htag{display:inline-block;background:rgba(255,255,255,0.55);color:var(--pink);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:10px}
+.hero h1{font-family:Georgia,serif;font-size:30px;color:#4B1528;line-height:1.2;margin-bottom:6px;position:relative;z-index:1}
+.hero p{font-size:13px;color:#712B13;opacity:.85;position:relative;z-index:1}
+
+/* MONTH TABS */
+.month-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;background:var(--surf);border-bottom:1px solid var(--border)}
+.month-tabs::-webkit-scrollbar{display:none}
+.mtab{flex-shrink:0;padding:12px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+.mtab.active{color:var(--pink);border-bottom-color:var(--pink);font-weight:600}
+
+/* MONTH INFO CARD */
+.month-card{margin:14px 14px 0;background:var(--surf);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.month-card-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border)}
+.mcol{flex:1}
+.mcol h3{font-family:Georgia,serif;font-size:20px;color:var(--txt);margin-bottom:2px}
+.mcol p{font-size:12px;color:var(--muted)}
+.week-badge{background:var(--pink-l);color:var(--pink);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.prog-row{padding:12px 18px;display:flex;align-items:center;gap:12px}
+.prog-label{font-size:11px;color:var(--muted);min-width:80px}
+.prog-track{flex:1;height:6px;background:var(--pink-l);border-radius:20px;overflow:hidden}
+.prog-fill{height:6px;border-radius:20px;background:linear-gradient(90deg,var(--pink-m),var(--pink))}
+.prog-pct{font-size:11px;font-weight:600;color:var(--pink);min-width:30px;text-align:right}
+
+/* PHASE PILLS */
+.phase-row{display:flex;gap:6px;padding:0 14px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.phase-row::-webkit-scrollbar{display:none}
+.ppill{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .2s}
+.ppill.active{font-weight:600}
+
+/* DAY GRID */
+.day-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 14px 0}
+.dcell{background:var(--surf);border:1px solid var(--border);border-radius:var(--rs);padding:8px 6px;text-align:center;cursor:pointer;transition:all .15s;position:relative}
+.dcell.treino{border-color:var(--pink-m)}
+.dcell.active{background:var(--pink);border-color:var(--pink)}
+.dcell.feriado{opacity:.4;cursor:default}
+.dcell.done-full{border-color:var(--teal);background:var(--teal-l)}
+.ddate{font-size:10px;color:var(--muted);margin-bottom:2px}
+.dcell.active .ddate{color:rgba(255,255,255,.7)}
+.dtype{font-size:11px;font-weight:600;color:var(--txt)}
+.dcell.active .dtype{color:#fff}
+.dcell.treino:not(.active) .dtype{color:var(--pink-d)}
+.ddot{width:5px;height:5px;border-radius:50%;margin:4px auto 0;background:var(--pink-m)}
+.dcell.descanso .ddot{background:var(--border)}
+.dcell.active .ddot{background:rgba(255,255,255,.5)}
+.done-tick{position:absolute;top:3px;right:5px;font-size:10px;color:var(--teal);font-weight:700}
+
+/* TREINO PANEL */
+.panel{margin:12px 14px 0;background:var(--surf);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.panel-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.panel-header h2{font-family:Georgia,serif;font-size:20px;color:var(--pink-d)}
+.panel-header p{font-size:12px;color:var(--muted);margin-top:2px}
+.hora-pill{background:var(--pink);color:#fff;font-size:12px;font-weight:600;padding:5px 13px;border-radius:20px}
+
+/* PROGRESS BAR PANEL */
+.p-prog{padding:10px 18px;background:var(--pink-l);display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--pink-m)}
+.p-prog-n{font-family:Georgia,serif;font-size:28px;color:var(--pink)}
+.p-prog-info{flex:1}
+.p-prog-info p{font-size:12px;color:#712B13}
+.p-prog-bar{background:rgba(255,255,255,.6);border-radius:20px;height:5px;margin-top:5px;overflow:hidden}
+.p-prog-fill{height:5px;border-radius:20px;background:var(--pink);transition:width .4s}
+
+/* ACCORDION */
+.acc{border-bottom:1px solid var(--bg)}
+.acc:last-child{border-bottom:none}
+.acc-hd{padding:13px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.acc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.acc-title{font-size:13px;font-weight:600;flex:1}
+.acc-dur{font-size:12px;color:var(--muted)}
+.acc-arr{font-size:11px;color:var(--muted);transition:transform .2s}
+.acc.closed .acc-arr{transform:rotate(-90deg)}
+.acc-body{padding:0 18px 14px;display:flex;flex-direction:column;gap:7px}
+.acc.closed .acc-body{display:none}
+
+/* EXERCISE */
+.ex{background:var(--bg);border-radius:var(--rs);padding:11px 13px;display:flex;align-items:flex-start;gap:11px;cursor:pointer;transition:background .15s;position:relative}
+.ex.done{background:var(--teal-l)}
+.ex.done::after{content:'✓';position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--teal);font-weight:700}
+.ex-chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:1px;background:#fff;transition:all .15s}
+.ex.done .ex-chk{background:var(--teal);border-color:var(--teal)}
+.ex-b{flex:1;padding-right:18px}
+.ex-name{font-size:13px;font-weight:500}
+.ex-detail{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.55}
+.ex-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:10px;margin-top:5px;text-transform:uppercase}
+.ex-evol{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.04em;padding:1px 7px;border-radius:10px;margin-top:4px;margin-left:4px;text-transform:uppercase;background:#FEF3E2;color:#B06C10}
+
+/* DESCANSO */
+.descanso-panel{background:var(--surf);border-radius:var(--r);border:1px solid var(--border);margin:12px 14px 0;padding:28px 20px;text-align:center}
+.descanso-panel .icon{font-size:44px;margin-bottom:10px}
+.descanso-panel h3{font-family:Georgia,serif;font-size:20px;margin-bottom:8px}
+.descanso-panel p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* EVOLUÇÃO MENSAL */
+.evol-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px;margin-top:12px}
+.evol-card{background:var(--surf);border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px}
+.evol-icon{font-size:18px;margin-bottom:5px}
+.evol-title{font-size:11px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.evol-text{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ALERTA */
+.alerta{margin:12px 14px 0;background:var(--red-l);border:1px solid #F5C6C6;border-radius:var(--rs);padding:11px 14px;font-size:11px;color:#8B1A1A;line-height:1.55}
+
+/* SECTION LABEL */
+.slabel{padding:18px 14px 8px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* RESET */
+.reset-btn{display:block;margin:14px auto 0;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:9px 22px;border-radius:50px;cursor:pointer}
+
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadein .25s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="htag">Personal Trainer · Gestante</div>
+  <h1>Treino da Mamãe 🌸</h1>
+  <p>2º Trimestre · 3x por semana · 07:00 · Maio–Julho 2025</p>
+</div>
+
+<!-- MONTH TABS -->
+<div class="month-tabs" id="month-tabs"></div>
+
+<!-- MONTH INFO -->
+<div id="month-info"></div>
+
+<!-- PHASE TABS -->
+<div class="slabel">Fase do treino</div>
+<div class="phase-row" id="phase-row"></div>
+
+<!-- DAY GRID -->
+<div class="slabel">Selecione o dia</div>
+<div class="day-grid" id="day-grid"></div>
+
+<!-- TREINO PANEL -->
+<div id="treino-panel"></div>
+
+<!-- EVOLUÇÃO -->
+<div class="slabel" id="evol-label">Evolução deste mês</div>
+<div class="evol-cards" id="evol-cards"></div>
+
+<!-- ALERTA -->
+<div class="alerta">⚠️ <strong>Atenção:</strong> Pare imediatamente se sentir tontura, dor abdominal, contrações, sangramento ou falta de ar intensa. Consulte seu obstetra antes de iniciar ou alterar qualquer atividade física.</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const MESES = [
+  {
+    id:'maio', label:'Maio', semanas:'18–22', trimestre:'2º',
+    desc:'Adaptação · corpo se acostumando com o movimento',
+    evolucao:[
+      {icon:'🌱', title:'Volume baixo', text:'3 séries de 10 reps. Foco em aprender a forma correta dos movimentos.'},
+      {icon:'🧘‍♀️', title:'Kegel diário', text:'Inicie o Kegel em todos os treinos. Base para o parto.'},
+      {icon:'💧', title:'Hidratação', text:'Ao menos 2L/dia. Câimbras são comuns nesta fase.'},
+      {icon:'⏱️', title:'Descanso longo', text:'60–90s entre séries. Não force o ritmo.'},
+    ],
+    dias:[
+      // Semana 04/05
+      {data:'05/05',dia:'Seg',tipo:'A',treino:true},
+      {data:'06/05',dia:'Ter',tipo:'D',treino:false},
+      {data:'07/05',dia:'Qua',tipo:'B',treino:true},
+      {data:'08/05',dia:'Qui',tipo:'D',treino:false},
+      {data:'09/05',dia:'Sex',tipo:'A',treino:true},
+      // Semana 11/05
+      {data:'12/05',dia:'Seg',tipo:'A',treino:true},
+      {data:'13/05',dia:'Ter',tipo:'D',treino:false},
+      {data:'14/05',dia:'Qua',tipo:'B',treino:true},
+      {data:'15/05',dia:'Qui',tipo:'D',treino:false},
+      {data:'16/05',dia:'Sex',tipo:'A',treino:true},
+      // Semana 18/05
+      {data:'19/05',dia:'Seg',tipo:'A',treino:true},
+      {data:'20/05',dia:'Ter',tipo:'D',treino:false},
+      {data:'21/05',dia:'Qua',tipo:'B',treino:true},
+      {data:'22/05',dia:'Qui',tipo:'D',treino:false},
+      {data:'23/05',dia:'Sex',tipo:'A',treino:true},
+      // Semana 25/05
+      {data:'26/05',dia:'Seg',tipo:'A',treino:true},
+      {data:'27/05',dia:'Ter',tipo:'D',treino:false},
+      {data:'28/05',dia:'Qua',tipo:'B',treino:true},
+      {data:'29/05',dia:'Qui',tipo:'D',treino:false},
+      {data:'30/05',dia:'Sex',tipo:'A',treino:true},
+    ]
+  },
+  {
+    id:'junho', label:'Junho', semanas:'22–26', trimestre:'2º → 3º',
+    desc:'Progressão · aumento de volume e intensidade leve',
+    evolucao:[
+      {icon:'📈', title:'4 séries', text:'Aumente para 4 séries nos exercícios principais. Adicione 500g de carga se sentir confortável.'},
+      {icon:'🏋️', title:'Novos exercícios', text:'Introdução do Treino C com foco em estabilização e equilíbrio.'},
+      {icon:'🫁', title:'Respiração', text:'Priorize a expiração na fase de esforço. Nunca prenda o ar.'},
+      {icon:'🛏️', title:'Cuidado deitada', text:'Evite ficar de costas >2 min. Prefira decúbito lateral esquerdo.'},
+    ],
+    dias:[
+      // Semana 01/06
+      {data:'02/06',dia:'Seg',tipo:'A',treino:true},
+      {data:'03/06',dia:'Ter',tipo:'D',treino:false},
+      {data:'04/06',dia:'Qua',tipo:'B',treino:true},
+      {data:'05/06',dia:'Qui',tipo:'D',treino:false},
+      {data:'06/06',dia:'Sex',tipo:'A',treino:true},
+      // Semana 08/06
+      {data:'09/06',dia:'Seg',tipo:'C',treino:true},
+      {data:'10/06',dia:'Ter',tipo:'D',treino:false},
+      {data:'11/06',dia:'Qua',tipo:'A',treino:true},
+      {data:'12/06',dia:'Qui',tipo:'D',treino:false},
+      {data:'13/06',dia:'Sex',tipo:'B',treino:true},
+      // Semana 15/06
+      {data:'16/06',dia:'Seg',tipo:'C',treino:true},
+      {data:'17/06',dia:'Ter',tipo:'D',treino:false},
+      {data:'18/06',dia:'Qua',tipo:'A',treino:true},
+      {data:'19/06',dia:'Qui',tipo:'D',treino:false},
+      {data:'20/06',dia:'Sex',tipo:'B',treino:true},
+      // Semana 22/06
+      {data:'23/06',dia:'Seg',tipo:'C',treino:true},
+      {data:'24/06',dia:'Ter',tipo:'D',treino:false},
+      {data:'25/06',dia:'Qua',tipo:'A',treino:true},
+      {data:'26/06',dia:'Qui',tipo:'D',treino:false},
+      {data:'27/06',dia:'Sex',tipo:'B',treino:true},
+    ]
+  },
+  {
+    id:'julho', label:'Julho', semanas:'26–28+', trimestre:'3º',
+    desc:'Manutenção · adaptar ao crescimento da barriga',
+    evolucao:[
+      {icon:'🔄', title:'Adaptar postura', text:'Agachamentos mais abertos. Evitar qualquer exercício que comprima a barriga.'},
+      {icon:'🏊', title:'Movimento suave', text:'Caminhada e exercícios aquáticos são excelentes nesta fase.'},
+      {icon:'💪', title:'Kegel intensivo', text:'Aumente para 15 contrações por série. Preparo final para o parto.'},
+      {icon:'😴', title:'Escute o corpo', text:'Se sentir cansaço incomum, reduza volume ou descanse. É normal.'},
+    ],
+    dias:[
+      {data:'01/07',dia:'Ter',tipo:'D',treino:false},
+      {data:'02/07',dia:'Qua',tipo:'B',treino:true},
+      {data:'03/07',dia:'Qui',tipo:'D',treino:false},
+      {data:'04/07',dia:'Sex',tipo:'C',treino:true},
+      {data:'07/07',dia:'Seg',tipo:'A',treino:true},
+      {data:'08/07',dia:'Ter',tipo:'D',treino:false},
+      {data:'09/07',dia:'Qua',tipo:'B',treino:true},
+      {data:'10/07',dia:'Qui',tipo:'D',treino:false},
+      {data:'11/07',dia:'Sex',tipo:'C',treino:true},
+    ]
+  }
+];
+
+const FASES = {
+  maio:  {label:'Adaptação',  cor:'#C94E78', bg:'#FBEAF0', series:'3×10', desc:'Aprender a forma'},
+  junho: {label:'Progressão', cor:'#185FA5', bg:'#EBF3FD', series:'4×12', desc:'Aumentar volume'},
+  julho: {label:'Manutenção', cor:'#1D9E75', bg:'#E1F5EE', series:'3×10', desc:'Adaptar ao 3º tri'},
+};
+
+// ─── TREINOS ─────────────────────────────────────────────────────────────────
+
+const TREINOS = {
+  A:{
+    nome:'Treino A',
+    foco:'Pernas · Ombros · Assoalho Pélvico',
+    fases:[
+      {
+        titulo:'Aquecimento',dur:'5 min',cor:'#B06C10',bg:'#FEF3E2',
+        exs:[
+          {n:'Caminhada no lugar',d:'Ritmo confortável, respiração nasal · 3 minutos',tag:'Cardio',tc:'#B06C10',tb:'#FEF3E2'},
+          {n:'Rotação de ombros',d:'Círculos lentos frente e trás · 10× cada sentido · libera tensão cervical',tag:'Mobilidade',tc:'#B06C10',tb:'#FEF3E2'},
+          {n:'Inclinação lateral do pescoço',d:'Orelha ao ombro · 5 respirações cada lado · sem puxar com a mão',tag:'Mobilidade',tc:'#B06C10',tb:'#FEF3E2'},
+        ]
+      },
+      {
+        titulo:'Parte principal',dur:'20 min',cor:'#C94E78',bg:'#FBEAF0',
+        exs:[
+          {n:'Agachamento com apoio',d:'Segure cadeira · pés na largura do quadril · desça devagar até 90° · 3 séries × 10 reps · descanso 60s',tag:'Pernas',tc:'#C94E78',tb:'#FBEAF0',evol:'Junho: 4×12 · Julho: 3×10 pés + abertos'},
+          {n:'Elevação lateral dos braços',d:'Sem peso ou 500g · braços ao lado do corpo · eleve até altura do ombro · 3 séries × 12 reps · descanso 45s',tag:'Ombros',tc:'#C94E78',tb:'#FBEAF0',evol:'Junho: adicionar 500g extra se confortável'},
+          {n:'Exercício de Kegel',d:'Contraia o assoalho pélvico 5s + relaxe 5s · 3 séries × 10 reps · faça sentada ou em pé',tag:'Pélvico',tc:'#1A5FA8',tb:'#EBF3FD',evol:'Julho: aumentar para 15 contrações por série'},
+          {n:'Caminhada leve',d:'Ritmo de conversa — deve conseguir falar sem perder o fôlego · 10 minutos · se possível ao ar livre',tag:'Cardio',tc:'#C94E78',tb:'#FBEAF0'},
+        ]
+      },
+      {
+        titulo:'Relaxamento',dur:'5 min',cor:'#1D9E75',bg:'#E1F5EE',
+        exs:[
+          {n:'Alongamento de panturrilha',d:'Mãos na parede · um pé atrás · joelho esticado · 30s cada lado · previne câimbras noturnas',tag:'Alongar',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Posição de borboleta sentada',d:'Plantas dos pés juntas · incline levemente o tronco à frente · 45 segundos · abre o quadril',tag:'Quadril',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Respiração profunda',d:'Inspira pelo nariz 4s · segura 2s · expira pela boca 6s · 5 ciclos · finalize o treino conscientemente',tag:'Relaxar',tc:'#1D9E75',tb:'#E1F5EE'},
+        ]
+      }
+    ]
+  },
+  B:{
+    nome:'Treino B',
+    foco:'Quadril · Costas · Braços',
+    fases:[
+      {
+        titulo:'Aquecimento',dur:'5 min',cor:'#B06C10',bg:'#FEF3E2',
+        exs:[
+          {n:'Caminhada no lugar',d:'Ritmo tranquilo · 3 minutos · eleve os joelhos levemente',tag:'Cardio',tc:'#B06C10',tb:'#FEF3E2'},
+          {n:'Círculos de quadril',d:'Em pé, mãos na cintura · círculos lentos · 8× cada direção · fundamental para o 2º tri',tag:'Mobilidade',tc:'#B06C10',tb:'#FEF3E2'},
+        ]
+      },
+      {
+        titulo:'Parte principal',dur:'22 min',cor:'#1A5FA8',bg:'#EBF3FD',
+        exs:[
+          {n:'Agachamento sumô',d:'Pés bem abertos, dedos apontando para fora · desça lentamente · 3 séries × 10 reps · excelente abertura pélvica para o parto',tag:'Quadril',tc:'#1A5FA8',tb:'#EBF3FD',evol:'Junho: 4×12 · Julho: adicione pausa de 2s no fundo'},
+          {n:'Remada com elástico ou toalha',d:'Prenda toalha na maçaneta · puxe os cotovelos para trás juntando escápulas · 3 séries × 12 reps · fortalece as costas para sustentar o peso da barriga',tag:'Costas',tc:'#1A5FA8',tb:'#EBF3FD',evol:'Junho: adicionar elástico com maior resistência'},
+          {n:'Rosca bíceps (flexão de cotovelo)',d:'500g a 1kg · palmas viradas para cima · cotovelos fixos ao corpo · 3 séries × 12 reps · prepara para carregar o bebê',tag:'Braços',tc:'#1A5FA8',tb:'#EBF3FD',evol:'Junho: aumentar para 1,5kg'},
+          {n:'Kegel + respiração diafragmática',d:'Inspira expandindo a barriga → expira contraindo o assoalho pélvico · 3 séries × 10 reps · integra respiração e períneo',tag:'Pélvico',tc:'#C94E78',tb:'#FBEAF0',evol:'Julho: 15 reps por série'},
+        ]
+      },
+      {
+        titulo:'Relaxamento',dur:'5 min',cor:'#1D9E75',bg:'#E1F5EE',
+        exs:[
+          {n:'Alongamento de quadríceps',d:'Em pé, apoie na cadeira · segure o tornozelo e puxe o calcanhar ao glúteo · 30s cada lado',tag:'Alongar',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Posição de borboleta sentada',d:'Plantas dos pés juntas · relax total do quadril · 45 segundos',tag:'Quadril',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Respiração profunda',d:'Inspira 4s · segura 2s · expira 6s · 5 ciclos completos',tag:'Relaxar',tc:'#1D9E75',tb:'#E1F5EE'},
+        ]
+      }
+    ]
+  },
+  C:{
+    nome:'Treino C',
+    foco:'Equilíbrio · Core Gestacional · Estabilização',
+    fases:[
+      {
+        titulo:'Aquecimento',dur:'5 min',cor:'#B06C10',bg:'#FEF3E2',
+        exs:[
+          {n:'Caminhada no lugar com elevação de joelhos',d:'Eleve os joelhos até a altura do quadril · alternando · 3 minutos',tag:'Cardio',tc:'#B06C10',tb:'#FEF3E2'},
+          {n:'Rotação de tornozelos',d:'Sentada ou em pé com apoio · 8 círculos cada pé em cada direção · ativa a circulação',tag:'Mobilidade',tc:'#B06C10',tb:'#FEF3E2'},
+        ]
+      },
+      {
+        titulo:'Parte principal',dur:'20 min',cor:'#6B46C1',bg:'#F3EFFE',
+        exs:[
+          {n:'Prancha de joelho (quadrupedia)',d:'Apoie joelhos e mãos · costas retas · segure 20s · 4 repetições · ativa o core sem pressionar a barriga',tag:'Core',tc:'#6B46C1',tb:'#F3EFFE',evol:'Junho: 30s · Julho: adicionar elevação alternada de braço'},
+          {n:'Elevação de perna lateral (deitada)',d:'Deitada no lado esquerdo · eleve a perna direita 45° · 3 séries × 12 reps · troque de lado · fortalece glúteo e quadril',tag:'Glúteo',tc:'#6B46C1',tb:'#F3EFFE',evol:'Junho: adicionar elástico no tornozelo'},
+          {n:'Marcha estacionária com equilíbrio',d:'Em pé, apoio leve na cadeira · eleve um joelho · segure 3s · 3 séries × 10 reps cada lado · melhora equilíbrio conforme barriga cresce',tag:'Equilíbrio',tc:'#6B46C1',tb:'#F3EFFE',evol:'Julho: soltar o apoio por 1s'},
+          {n:'Kegel com contração dupla',d:'Contraia levemente · depois contraia mais forte (2 níveis) · segure 5s cada nível · 3 séries × 8 reps · técnica avançada de assoalho pélvico',tag:'Pélvico',tc:'#C94E78',tb:'#FBEAF0',evol:'Treino exclusivo Junho e Julho'},
+          {n:'Rotação de tronco sentada',d:'Sentada numa cadeira · pés no chão · gire o tronco para cada lado com os braços estendidos · 3 séries × 10 reps · ativa oblíquos com segurança',tag:'Core',tc:'#6B46C1',tb:'#F3EFFE'},
+        ]
+      },
+      {
+        titulo:'Relaxamento',dur:'8 min',cor:'#1D9E75',bg:'#E1F5EE',
+        exs:[
+          {n:'Gato-vaca (quadrupedia)',d:'Apoie mãos e joelhos · inspire arqueando as costas (vaca) · expire curvando (gato) · 10 repetições lentas · alivia lombar',tag:'Coluna',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Borboleta deitada',d:'Deitada de lado (lado esq.) com travesseiro entre os joelhos · respire fundo · 2 minutos · posição de descanso ideal na gestação',tag:'Relaxar',tc:'#1D9E75',tb:'#E1F5EE'},
+          {n:'Visualização do parto',d:'Olhos fechados · imagine seu bebê saudável · respire conscientemente · 5 respirações profundas · conexão mente-corpo',tag:'Mental',tc:'#1D9E75',tb:'#E1F5EE'},
+        ]
+      }
+    ]
+  }
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let mesAtivo = 'maio';
+let diaAtivo = 0;
+let feitos = JSON.parse(localStorage.getItem('treino_v2') || '{}');
+
+function saveFeitos(){ localStorage.setItem('treino_v2', JSON.stringify(feitos)); }
+
+function mesObj(){ return MESES.find(m=>m.id===mesAtivo); }
+function diaObj(){ return mesObj().dias[diaAtivo]; }
+function treinoKey(d){ return mesAtivo+'_d'+d; }
+
+function totalEx(tipo){
+  if(!TREINOS[tipo]) return 0;
+  return TREINOS[tipo].fases.reduce((s,f)=>s+f.exs.length,0);
+}
+function feitosN(key){
+  const d=feitos[key]||{};
+  return Object.values(d).filter(Boolean).length;
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+
+function renderMonthTabs(){
+  const el=document.getElementById('month-tabs');
+  el.innerHTML=MESES.map(m=>`
+    <div class="mtab${m.id===mesAtivo?' active':''}" onclick="setMes('${m.id}')">${m.label}</div>
+  `).join('');
+}
+
+function renderMonthInfo(){
+  const m=mesObj();
+  const f=FASES[mesAtivo];
+  // count total treinos in month
+  const totalT=m.dias.filter(d=>d.treino).length;
+  const doneT=m.dias.filter((d,i)=>d.treino && feitosN(mesAtivo+'_d'+i)>=totalEx(d.tipo)).length;
+  const pct=totalT>0?Math.round(doneT/totalT*100):0;
+
+  document.getElementById('month-info').innerHTML=`
+    <div class="month-card anim">
+      <div class="month-card-header">
+        <div class="mcol">
+          <h3>${m.label} 2025</h3>
+          <p>${m.desc}</p>
+        </div>
+        <div class="week-badge">Sem. ${m.semanas} · ${m.trimestre} tri</div>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">${doneT}/${totalT} treinos</span>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <span class="prog-pct">${pct}%</span>
+      </div>
+    </div>`;
+}
+
+function renderPhaseRow(){
+  const f=FASES[mesAtivo];
+  document.getElementById('phase-row').innerHTML=`
+    <div class="ppill active" style="background:${f.bg};color:${f.cor};border-color:${f.cor}">
+      ${f.label} · ${f.series}
+    </div>
+    <div class="ppill" style="background:var(--bg);color:var(--muted);border-color:var(--border)">
+      ${f.desc}
+    </div>`;
+}
+
+function renderDayGrid(){
+  const m=mesObj();
+  const el=document.getElementById('day-grid');
+  el.innerHTML=m.dias.map((d,i)=>{
+    const key=mesAtivo+'_d'+i;
+    const isDone=d.treino && feitosN(key)>=totalEx(d.tipo);
+    return `
+    <div class="dcell${d.treino?' treino':''+' descanso'}${i===diaAtivo?' active':''}${isDone?' done-full':''}"
+      onclick="setDia(${i})">
+      ${isDone && i!==diaAtivo?'<div class="done-tick">✓</div>':''}
+      <div class="ddate">${d.data}</div>
+      <div class="dtype">${d.treino?'T'+d.tipo:'🛌'}</div>
+      <div class="ddot"></div>
+    </div>`}).join('');
+}
+
+function renderTreino(){
+  const d=diaObj();
+  const el=document.getElementById('treino-panel');
+  if(!d.treino){
+    el.innerHTML=`
+      <div class="descanso-panel anim">
+        <div class="icon">🧘‍♀️</div>
+        <h3>Dia de descanso</h3>
+        <p>O repouso é parte essencial do treino. Seu corpo se recupera e fica mais forte.<br><br>
+        <span style="color:var(--amber);font-weight:500">Sugestão:</span> Alongamento suave de 10 min ou caminhada tranquila ao ar livre.</p>
+      </div>`;
+    return;
+  }
+  const t=TREINOS[d.tipo];
+  const key=treinoKey(diaAtivo);
+  const total=totalEx(d.tipo);
+  const done=feitosN(key);
+  const pct=total>0?Math.round(done/total*100):0;
+  const f=FASES[mesAtivo];
+
+  let html=`
+    <div class="panel anim">
+      <div class="panel-header">
+        <div>
+          <h2>${t.nome}</h2>
+          <p>${t.foco}</p>
+        </div>
+        <div class="hora-pill">07:00</div>
+      </div>
+      <div class="p-prog">
+        <div class="p-prog-n">${pct}%</div>
+        <div class="p-prog-info">
+          <p>${done} de ${total} exercícios · ${f.label}</p>
+          <div class="p-prog-bar"><div class="p-prog-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+
+  t.fases.forEach((fase,fi)=>{
+    html+=`
+      <div class="acc" id="acc_${fi}">
+        <div class="acc-hd" onclick="toggleAcc(${fi})">
+          <div class="acc-dot" style="background:${fase.cor}"></div>
+          <span class="acc-title" style="color:${fase.cor}">${fase.titulo}</span>
+          <span class="acc-dur">${fase.dur}</span>
+          <span class="acc-arr">▼</span>
+        </div>
+        <div class="acc-body">`;
+    fase.exs.forEach((ex,ei)=>{
+      const exKey=`f${fi}_e${ei}`;
+      const isDone=(feitos[key]||{})[exKey];
+      html+=`
+        <div class="ex${isDone?' done':''}" onclick="toggleEx('${key}','${exKey}')">
+          <div class="ex-chk"></div>
+          <div class="ex-b">
+            <div class="ex-name">${ex.n}</div>
+            <div class="ex-detail">${ex.d}</div>
+            <span class="ex-tag" style="background:${ex.tb};color:${ex.tc}">${ex.tag}</span>
+            ${ex.evol?`<span class="ex-evol">📈 ${ex.evol}</span>`:''}
+          </div>
+        </div>`;
+    });
+    html+=`</div></div>`;
+  });
+
+  html+=`</div><button class="reset-btn" onclick="resetDia('${key}')">↺ Reiniciar dia</button>`;
+  el.innerHTML=html;
+}
+
+function renderEvolucao(){
+  const m=mesObj();
+  document.getElementById('evol-cards').innerHTML=m.evolucao.map(e=>`
+    <div class="evol-card">
+      <div class="evol-icon">${e.icon}</div>
+      <div class="evol-title">${e.title}</div>
+      <div class="evol-text">${e.text}</div>
+    </div>`).join('');
+}
+
+function renderAll(){
+  renderMonthTabs();
+  renderMonthInfo();
+  renderPhaseRow();
+  renderDayGrid();
+  renderTreino();
+  renderEvolucao();
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+
+function setMes(id){
+  mesAtivo=id;
+  diaAtivo=0;
+  renderAll();
+}
+
+function setDia(i){
+  diaAtivo=i;
+  renderAll();
+  document.getElementById('treino-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleAcc(fi){
+  document.getElementById('acc_'+fi).classList.toggle('closed');
+}
+
+function toggleEx(key,exKey){
+  if(!feitos[key]) feitos[key]={};
+  feitos[key][exKey]=!feitos[key][exKey];
+  saveFeitos();
+  renderAll();
+}
+
+function resetDia(key){
+  feitos[key]={};
+  saveFeitos();
+  renderAll();
+}
+
+renderAll();
+</script>
+</body>
+</html>
